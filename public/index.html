@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>🏠 Điều khiển đèn thông minh | Arduino IoT</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Theme Toggle -->
+  <button id="theme-toggle" class="theme-toggle" title="Chuyển đổi giao diện">🌙</button>
+
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <h1 class="title">🏠 Điều khiển đèn thông minh</h1>
+      <p class="subtitle">Arduino UNO + Cảm biến ánh sáng + Relay</p>
+      <div class="connection-status">
+        <div id="connection-dot" class="dot"></div>
+        <span id="connection-text">Đang kết nối...</span>
+      </div>
+    </header>
+
+    <!-- Mode Indicator -->
+    <div class="mode-indicator">
+      <span class="mode-label">Chế độ hiện tại:</span>
+      <span id="current-mode" class="mode-value">🤖 Tự động</span>
+    </div>
+
+    <!-- Status Card -->
+    <div class="card">
+      <h2 class="card-title">📊 Trạng thái hệ thống</h2>
+      <div class="status-grid">
+        <div class="status-item">
+          <div class="status-label">Đèn</div>
+          <div id="state" class="status-value">—</div>
+        </div>
+        <div class="status-item">
+          <div class="status-label">Ánh sáng</div>
+          <div id="light" class="status-value">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controls Card -->
+    <div class="card">
+      <h2 class="card-title">🎮 Điều khiển</h2>
+      <div class="controls">
+        <button id="btn-on" class="btn btn-on">
+          <span class="btn-icon">💡</span>
+          <span>BẬT ĐÈN</span>
+        </button>
+        <button id="btn-off" class="btn btn-off">
+          <span class="btn-icon">🌙</span>
+          <span>TẮT ĐÈN</span>
+        </button>
+        <button id="btn-auto" class="btn btn-auto">
+          <span class="btn-icon">🤖</span>
+          <span>TỰ ĐỘNG</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Chart Card -->
+    <div class="card">
+      <h2 class="card-title">📈 Biểu đồ ánh sáng</h2>
+      <canvas id="lightChart"></canvas>
+    </div>
+
+    <!-- Timer Card -->
+    <div class="card">
+      <h2 class="card-title">⏰ Hẹn giờ</h2>
+      <div class="timer-inputs">
+        <div class="timer-input-group">
+          <label for="timer-hours">Giờ</label>
+          <input type="number" id="timer-hours" min="0" max="23" value="0" class="timer-input">
+        </div>
+        <div class="timer-separator">:</div>
+        <div class="timer-input-group">
+          <label for="timer-minutes">Phút</label>
+          <input type="number" id="timer-minutes" min="0" max="59" value="0" class="timer-input">
+        </div>
+        <div class="timer-separator">:</div>
+        <div class="timer-input-group">
+          <label for="timer-seconds">Giây</label>
+          <input type="number" id="timer-seconds" min="0" max="59" value="30" class="timer-input">
+        </div>
+      </div>
+      <div class="timer-controls">
+        <button id="btn-timer-on" class="btn btn-timer btn-on">
+          <span class="btn-icon">⏰</span>
+          <span>Bật đèn</span>
+        </button>
+        <button id="btn-timer-off" class="btn btn-timer btn-off">
+          <span class="btn-icon">⏰</span>
+          <span>Tắt đèn</span>
+        </button>
+        <button id="btn-timer-cancel" class="btn btn-timer btn-cancel">
+          <span class="btn-icon">🚫</span>
+          <span>Hủy</span>
+        </button>
+      </div>
+      <div id="timer-status" class="timer-status"></div>
+      <div id="timer-countdown" class="timer-countdown"></div>
+    </div>
+
+    <!-- Voice Control Card -->
+    <div class="card">
+      <h2 class="card-title">🎤 Điều khiển giọng nói</h2>
+
+      <!-- Improved voice control wrapper: ring + button + recording dot -->
+      <div id="voice-control" class="voice-control" aria-live="polite">
+        <div id="voice-ring" class="voice-ring" aria-hidden="true"></div>
+        <button id="btn-voice" class="btn btn-voice" aria-pressed="false" aria-label="Bắt đầu ghi âm giọng nói">
+          <span class="btn-icon">🎤</span>
+          <span>Nhấn để nói</span>
+        </button>
+        <div id="voice-dot" class="voice-dot" aria-hidden="true"></div>
+      </div>
+
+      <div id="voice-status" class="voice-status" aria-live="polite">
+        Hỗ trợ: "Bật đèn", "Tắt đèn", "Bật đèn sau 30 giây", "Tắt đèn sau 5 phút", "Hủy hẹn giờ"
+      </div>
+      <div id="voice-transcript" class="voice-transcript" aria-live="polite"></div>
+    </div>
+
+    <!-- Threshold Control -->
+    <div class="card">
+      <h2 class="card-title">⚙️ Cài đặt ngưỡng ánh sáng</h2>
+      <div class="threshold-control">
+        <input type="range" id="threshold-slider" min="0" max="1023" value="500" class="threshold-slider">
+        <div class="threshold-value-container">
+          <span>Ngưỡng: </span>
+          <span id="threshold-value" class="threshold-value">500</span>
+        </div>
+        <button id="btn-set-threshold" class="btn btn-primary">Áp dụng</button>
+      </div>
+    </div>
+
+    <!-- History Card -->
+    <div class="card">
+      <h2 class="card-title">📜 Lịch sử hoạt động</h2>
+      <div id="history-list" class="history-list">
+        <p class="empty-state">Chưa có hoạt động nào</p>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>💻 Arduino UNO | 💡 Relay Module | 🌞 LDR Sensor</p>
+      <p>🌐 Truy cập từ bất kỳ thiết bị nào trong cùng mạng WiFi</p>
+    </footer>
+  </div>
+
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
